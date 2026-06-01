@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المستشار القانوني - AI</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      min-height: 100vh;
+      color: #fff;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(72, 0, 255, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 50%, rgba(0, 150, 255, 0.08) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      position: relative;
+    }
+
+    header {
+      text-align: center;
+      padding: 40px 20px 30px;
+    }
+
+    .logo {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 36px;
+      box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+    }
+
+    header h1 {
+      font-size: 2.2em;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header p {
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 8px;
+      font-size: 1.1em;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 0 0 30px;
+    }
+
+    .tab-btn {
+      padding: 12px 28px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.6);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1em;
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 20px;
+    }
+
+    .chat-container {
+      max-height: 500px;
+      overflow-y: auto;
+      margin-bottom: 20px;
+      padding: 10px;
+    }
+
+    .chat-container::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-container::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .chat-container::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+    }
+
+    .message {
+      margin-bottom: 16px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .message.user {
+      flex-direction: row-reverse;
+    }
+
+    .message-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .message.bot .message-avatar {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .message.user .message-avatar {
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+    }
+
+    .message-content {
+      max-width: 80%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-size: 0.95em;
+      line-height: 1.7;
+    }
+
+    .message.bot .message-content {
+      background: rgba(255, 255, 255, 0.08);
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.user .message-content {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message-content strong {
+      color: #a78bfa;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 12px;
+    }
+
+    .input-area textarea {
+      flex: 1;
+      padding: 14px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-size: 1em;
+      font-family: inherit;
+      resize: none;
+      min-height: 56px;
+      max-height: 120px;
+      transition: border-color 0.3s;
+    }
+
+    .input-area textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .input-area textarea::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .input-area button {
+      padding: 14px 28px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: none;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 1em;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.3s;
+      font-family: inherit;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .input-area button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .input-area button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .doc-input-area {
+      margin-bottom: 16px;
+    }
+
+    .doc-input-area textarea {
+      width: 100%;
+      min-height: 200px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-size: 0.95em;
+      font-family: inherit;
+      resize: vertical;
+      transition: border-color 0.3s;
+    }
+
+    .doc-input-area textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .doc-input-area textarea::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .doc-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    .doc-actions button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95em;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.3s;
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-primary:disabled, .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .analysis-result {
+      margin-top: 20px;
+    }
+
+    .analysis-section {
+      margin-bottom: 20px;
+    }
+
+    .analysis-section h3 {
+      color: #a78bfa;
+      margin-bottom: 10px;
+      font-size: 1.1em;
+    }
+
+    .analysis-section p, .analysis-section li {
+      line-height: 1.8;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .analysis-section ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .analysis-section ul li {
+      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      margin-bottom: 6px;
+    }
+
+    .analysis-section ul li::before {
+      content: '• ';
+      color: #a78bfa;
+    }
+
+    .sources {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sources strong {
+      color: #a78bfa;
+    }
+
+    .sources span {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      padding: 4px 0;
+    }
+
+    .typing-indicator span {
+      width: 8px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      animation: typing 1.4s infinite;
+    }
+
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typing {
+      0%, 100% { opacity: 0.3; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-4px); }
+    }
+
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .suggestion-chip {
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      color: rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+      font-size: 0.85em;
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+
+    .suggestion-chip:hover {
+      background: rgba(102, 126, 234, 0.2);
+      border-color: #667eea;
+      color: #fff;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .feature-card {
+      text-align: center;
+      padding: 24px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      transition: all 0.3s;
+    }
+
+    .feature-card:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(102, 126, 234, 0.3);
+      transform: translateY(-4px);
+    }
+
+    .feature-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+
+    .feature-card h3 {
+      font-size: 1em;
+      margin-bottom: 6px;
+    }
+
+    .feature-card p {
+      font-size: 0.85em;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error-message {
+      color: #fca5a5;
+      padding: 8px 12px;
+      background: rgba(239, 68, 68, 0.1);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      border-radius: 20px;
+      font-size: 0.8em;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: #4ade80;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 12px; }
+      header h1 { font-size: 1.6em; }
+      .message-content { max-width: 90%; font-size: 0.9em; }
+      .card { padding: 16px; }
+      .input-area textarea { font-size: 0.9em; }
+      .tabs { gap: 8px; }
+      .tab-btn { padding: 10px 18px; font-size: 0.85em; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">&#x2696;</div>
+      <h1>المستشار القانوني الذكي</h1>
+      <p>مساعدك القانوني المدعوم بالذكاء الاصطناعي</p>
+      <div style="margin-top: 12px;">
+        <span class="status-badge">
+          <span class="status-dot"></span>
+          النظام جاهز
+        </span>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('chat')">&#x1F4AC; استشارات قانونية</button>
+      <button class="tab-btn" onclick="switchTab('analyze')">&#x1F50D; تحليل المستندات</button>
+    </div>
+
+    <div id="tab-chat" class="tab-content active">
+      <div class="card">
+        <div class="suggestions">
+          <button class="suggestion-chip" onclick="quickQuestion('ما هي حقوق العامل في القانون؟')">حقوق العامل</button>
+          <button class="suggestion-chip" onclick="quickQuestion('كيف أرفع دعوى قضائية؟')">رفع دعوى</button>
+          <button class="suggestion-chip" onclick="quickQuestion('ما هي أنواع الشركات التجارية؟')">أنواع الشركات</button>
+          <button class="suggestion-chip" onclick="quickQuestion('ما هي أحكام الطلاق في القانون؟')">أحكام الطلاق</button>
+          <button class="suggestion-chip" onclick="quickQuestion('كيف يتم حساب التعويضات؟')">حساب التعويضات</button>
+        </div>
+        <div class="chat-container" id="chatMessages">
+          <div class="message bot">
+            <div class="message-avatar">&#x2696;</div>
+            <div class="message-content">
+              مرحباً بك في المستشار القانوني الذكي! &#x1F44B;<br><br>
+              أنا هنا لمساعدتك في الاستفسارات القانونية. يمكنك سؤالي عن:<br>
+              &#x2022; العقود والاتفاقيات<br>
+              &#x2022; القوانين واللوائح<br>
+              &#x2022; الإجراءات القضائية<br>
+              &#x2022; الحقوق والواجبات<br>
+              &#x2022; أي استفسار قانوني آخر<br><br>
+              <span style="font-size: 0.85em; color: rgba(255,255,255,0.5);">ملاحظة: هذه المعلومات لأغراض إرشادية فقط وليست بديلاً عن الاستشارة القانونية المهنية.</span>
+            </div>
+          </div>
+        </div>
+        <div class="input-area">
+          <textarea id="questionInput" placeholder="اكتب سؤالك القانوني هنا..." rows="2" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendQuestion();}"></textarea>
+          <button id="sendBtn" onclick="sendQuestion()">إرسال</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-analyze" class="tab-content">
+      <div class="card">
+        <h2 style="margin-bottom: 16px; font-size: 1.3em;">تحليل المستندات القانونية</h2>
+        <p style="color: rgba(255,255,255,0.6); margin-bottom: 16px;">الصق نص المستند القانوني للحصول على تحليل شامل يتضمن الملخص والبنود الرئيسية والمخاطر والتوصيات.</p>
+        <div class="doc-input-area">
+          <textarea id="docText" placeholder="الصق نص المستند القانوني هنا (عقد، اتفاقية، مادة قانونية...)" rows="8"></textarea>
+        </div>
+        <div class="doc-actions">
+          <button class="btn-secondary" onclick="clearDoc()">مسح</button>
+          <button class="btn-primary" id="analyzeBtn" onclick="analyzeDocument()">تحليل المستند</button>
+        </div>
+        <div id="analysisResult" class="analysis-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let isProcessing = false;
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      if (tab === 'chat') {
+        document.querySelector('.tab-btn:first-child').classList.add('active');
+      } else {
+        document.querySelector('.tab-btn:last-child').classList.add('active');
+      }
+    }
+
+    function addMessage(type, text) {
+      const container = document.getElementById('chatMessages');
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'message ' + type;
+      const avatar = type === 'bot' ? '&#x2696;' : '&#x1F464;';
+      msgDiv.innerHTML = '<div class="message-avatar">' + avatar + '</div><div class="message-content">' + text + '</div>';
+      container.appendChild(msgDiv);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function showTyping() {
+      const container = document.getElementById('chatMessages');
+      const typingDiv = document.createElement('div');
+      typingDiv.className = 'message bot';
+      typingDiv.id = 'typingIndicator';
+      typingDiv.innerHTML = '<div class="message-avatar">&#x2696;</div><div class="message-content"><div class="typing-indicator"><span></span><span></span><span></span></div></div>';
+      container.appendChild(typingDiv);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function hideTyping() {
+      const typing = document.getElementById('typingIndicator');
+      if (typing) typing.remove();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function formatResponse(text) {
+      return text
+        .replace(/\n\n/g, '<br><br>')
+        .replace(/\n/g, '<br>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    }
+
+    function quickQuestion(q) {
+      document.getElementById('questionInput').value = q;
+      sendQuestion();
+    }
+
+    async function sendQuestion() {
+      if (isProcessing) return;
+      const input = document.getElementById('questionInput');
+      const btn = document.getElementById('sendBtn');
+      const question = input.value.trim();
+      if (!question) return;
+
+      addMessage('user', escapeHtml(question));
+      input.value = '';
+      isProcessing = true;
+      btn.disabled = true;
+      btn.textContent = 'جارٍ الإرسال...';
+      showTyping();
+
+      try {
+        const res = await fetch('http://localhost:5000/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question })
+        });
+
+        hideTyping();
+
+        if (!res.ok) {
+          const err = await res.json();
+          addMessage('bot', 'عذراً، حدث خطأ: ' + escapeHtml(err.error || 'خطأ غير معروف'));
+          return;
+        }
+
+        const data = await res.json();
+        let responseText = formatResponse(data.answer);
+
+        if (data.sources && data.sources.length > 0) {
+          responseText += '<div class="sources"><strong>المصادر:</strong> <span>' + escapeHtml(data.sources.join('، ')) + '</span></div>';
+        }
+
+        addMessage('bot', responseText);
+      } catch (err) {
+        hideTyping();
+        addMessage('bot', 'عذراً، تعذر الاتصال بالخادم. تأكد من تشغيل الخادم على المنفذ 5000.');
+      } finally {
+        isProcessing = false;
+        btn.disabled = false;
+        btn.textContent = 'إرسال';
+      }
+    }
+
+    function clearDoc() {
+      document.getElementById('docText').value = '';
+      document.getElementById('analysisResult').innerHTML = '';
+    }
+
+    async function analyzeDocument() {
+      if (isProcessing) return;
+      const text = document.getElementById('docText').value.trim();
+      const btn = document.getElementById('analyzeBtn');
+      const resultDiv = document.getElementById('analysisResult');
+
+      if (!text) {
+        resultDiv.innerHTML = '<div class="error-message">يرجى إدخال نص المستند للتحليل.</div>';
+        return;
+      }
+
+      isProcessing = true;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loading-spinner"></span> جارٍ التحليل...';
+
+      resultDiv.innerHTML = '<div style="text-align:center;padding:20px;"><div class="loading-spinner"></div><p style="margin-top:12px;color:rgba(255,255,255,0.6);">جاري تحليل المستند...</p></div>';
+
+      try {
+        const res = await fetch('http://localhost:5000/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          resultDiv.innerHTML = '<div class="error-message">' + escapeHtml(err.error || 'خطأ في التحليل') + '</div>';
+          return;
+        }
+
+        const data = await res.json();
+        let html = '<div class="analysis-result">';
+
+        html += '<div class="analysis-section"><h3>&#x1F4CB; الملخص</h3><p>' + formatResponse(data.summary) + '</p></div>';
+
+        html += '<div class="analysis-section"><h3>&#x1F4D1; البنود الرئيسية</h3><ul>';
+        data.key_clauses.forEach(c => { html += '<li>' + escapeHtml(c) + '</li>'; });
+        html += '</ul></div>';
+
+        html += '<div class="analysis-section"><h3>&#x26A0; المخاطر القانونية</h3><ul>';
+        data.risks.forEach(r => { html += '<li>' + escapeHtml(r) + '</li>'; });
+        html += '</ul></div>';
+
+        html += '<div class="analysis-section"><h3>&#x1F4A1; التوصيات</h3><ul>';
+        data.recommendations.forEach(r => { html += '<li>' + escapeHtml(r) + '</li>'; });
+        html += '</ul></div>';
+
+        html += '</div>';
+        resultDiv.innerHTML = html;
+      } catch (err) {
+        resultDiv.innerHTML = '<div class="error-message">عذراً، تعذر الاتصال بالخادم. تأكد من تشغيل الخادم على المنفذ 5000.</div>';
+      } finally {
+        isProcessing = false;
+        btn.disabled = false;
+        btn.textContent = 'تحليل المستند';
+      }
+    }
+  </script>
+</body>
+</html>
